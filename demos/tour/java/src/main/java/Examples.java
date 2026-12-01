@@ -46,9 +46,9 @@ public class Examples {
 
     public static void main(String[] argv) {
         // snippet: styles
-        var gnu = frob(Style.gnu);
-        var go = frob(Style.singleDash);
-        var windows = frob(Style.windows);
+        var gnu = frob(Style.getGnu());
+        var go = frob(Style.getSingleDash());
+        var windows = frob(Style.getWindows());
         // end snippet
 
         // snippet: subcommands
