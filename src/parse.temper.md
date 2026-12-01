@@ -955,7 +955,7 @@ that is set and not empty.
           let text = e.get(name);
           if (text == null || text.isEmpty) { continue; }
           if (p.kind == ParamKind.flag) {
-            let b = parseBoolean(text) orelse null;
+            let b = parseBoolean(text);
             if (b == null) {
               fail(command, ErrorKind.invalidValue, invalidValueMessage(top.messages, text, longForm(command.style, p), name, p.expected(top.messages), null));
               continue;

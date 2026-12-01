@@ -131,13 +131,13 @@ the same errors, and a default in help.
 
     test("booleans") {
       for (let t of ["1", "true", "TRUE", "Yes", "on"]) {
-        assert(parseBoolean(t) orelse false) { "'${t}' is true" }
+        assert(parseBoolean(t) ?? false) { "'${t}' is true" }
       }
       for (let t of ["0", "false", "No", "OFF"]) {
-        assert(!(parseBoolean(t) orelse true)) { "'${t}' is false" }
+        assert(!(parseBoolean(t) ?? true)) { "'${t}' is false" }
       }
       for (let t of ["", "y", "2", " true"]) {
-        assert(do { parseBoolean(t); false } orelse true) { "'${t}' is neither" }
+        assert(parseBoolean(t) == null) { "'${t}' is neither" }
       }
     }
 
@@ -161,9 +161,9 @@ own message.
 
     class Port extends ValueType<Int> {
       public get expected(): String { "a port number from 1 to 65535" }
-      public parse(text: String): Int throws Bubble {
+      public parse(text: String): Int throws InvalidValue {
         let n = ints.parse(text);
-        if (n < 1 || n > 65535) { bubble() }
+        if (n < 1 || n > 65535) { throw new InvalidValue(text, "not a port") }
         n
       }
       public format(value: Int): String { value.toString() }

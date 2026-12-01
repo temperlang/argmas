@@ -233,9 +233,9 @@ A program's value type can use the table too, through `expectedIn`.
       public expectedIn(messages: MessageTable): String {
         "${expected} (${messages.text("expected.integer")})"
       }
-      public parse(text: String): Int throws Bubble {
+      public parse(text: String): Int throws InvalidValue {
         let n = ints.parse(text);
-        if (n % 2 != 0) { bubble() }
+        if (n % 2 != 0) { throw new InvalidValue(text, "not even") }
         n
       }
       public format(value: Int): String { value.toString() }

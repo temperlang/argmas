@@ -6,6 +6,14 @@ instead, for the error message. Argmas has `ints`, `ints64`, `floats`,
 `strings`, `paths`, `directories`, and `choices([...])`; any other
 type implements `ValueType`.
 
+Argmas's errors share one root. A value type throws `InvalidValue` for
+text that means no value: the text given, and briefly why (`not an
+integer`, `out of range`, `not a number`, `not finite`, `not one of the
+choices`). A program's own value types throw it too.
+
+    export sealed interface ArgmasError extends Error {}
+    export class InvalidValue(public text: String, public reason: String) extends ArgmasError {}
+
     export interface ValueType<T> {
 
 What a valid value looks like, in English, finishing "expected …" in
@@ -20,9 +28,9 @@ use their messages, and a program's types can too.
 
       public expectedIn(messages: MessageTable): String { expected }
 
-The value the text means, or a bubble when it means none.
+The value the text means, or `InvalidValue` when it means none.
 
-      public parse(text: String): T throws Bubble;
+      public parse(text: String): T throws InvalidValue;
 
 The text for a value, for defaults in help, so that parsing it gives
 the value back.
@@ -67,8 +75,8 @@ errors, the same in every language.
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.integer") }
 
-      public parse(text: String): Int throws Bubble {
-        integerText(text, "2147483647", "2147483648").toInt32()
+      public parse(text: String): Int throws InvalidValue {
+        integerText(text, "2147483647", "2147483648").toInt32() orelse throw new InvalidValue(text, "out of range")
       }
 
       public format(value: Int): String { value.toString() }
@@ -84,8 +92,8 @@ sizes, timestamps, and other numbers past 32 bits.
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.integer") }
 
-      public parse(text: String): Int64 throws Bubble {
-        integerText(text, "9223372036854775807", "9223372036854775808").toInt64()
+      public parse(text: String): Int64 throws InvalidValue {
+        integerText(text, "9223372036854775807", "9223372036854775808").toInt64() orelse throw new InvalidValue(text, "out of range")
       }
 
       public format(value: Int64): String { value.toString() }
@@ -96,9 +104,9 @@ to each language's conversion, so every language agrees on the edges.
 `integerText` gives the integer in JSON's syntax (no `+`, no leading
 zeros), which `toInt32` and `toInt64` read the same everywhere, when
 its magnitude is at most `most` (or `mostNegative` with a `-`), and
-bubbles otherwise.
+throws `InvalidValue` otherwise.
 
-    let integerText(text: String, most: String, mostNegative: String): String throws Bubble {
+    let integerText(text: String, most: String, mostNegative: String): String throws InvalidValue {
       let digits = new StringBuilder();
       var negative = false;
       var seenDigit = false;
@@ -114,13 +122,15 @@ bubbles otherwise.
             digits.appendCodePoint(c) orelse panic();
           }
         } else {
-          bubble();
+          throw new InvalidValue(text, "not an integer");
         }
       }
-      if (!seenDigit) { bubble() }
+      if (!seenDigit) { throw new InvalidValue(text, "not an integer") }
       let magnitude = digits.toString();
       if (magnitude.isEmpty) { return "0"; }
-      if (!atMost(magnitude, if (negative) { mostNegative } else { most })) { bubble() }
+      if (!atMost(magnitude, if (negative) { mostNegative } else { most })) {
+        throw new InvalidValue(text, "out of range")
+      }
       if (negative) { "-${magnitude}" } else { magnitude }
     }
 
@@ -155,7 +165,7 @@ and `1e999` are errors.
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.number") }
 
-      public parse(text: String): Float64 throws Bubble {
+      public parse(text: String): Float64 throws InvalidValue {
 
 The text is checked here and rewritten in JSON's number syntax, which
 `toFloat64` reads the same way everywhere: no `+`, no leading zeros,
@@ -190,7 +200,7 @@ and digits on both sides of a point.
           if (fractionDigits) { json.append(".${fraction.toString()}"); }
         }
         // `.`, `-`, and `e5` alone aren't numbers.
-        if (!wholeDigits && !fractionDigits) { bubble() }
+        if (!wholeDigits && !fractionDigits) { throw new InvalidValue(text, "not a number") }
         if (text.hasIndex(i) && (text[i] == char'e' || text[i] == char'E')) {
           json.append("e");
           i = text.next(i);
@@ -204,11 +214,13 @@ and digits on both sides of a point.
             exponentDigits = true;
             i = text.next(i);
           }
-          if (!exponentDigits) { bubble() }
+          if (!exponentDigits) { throw new InvalidValue(text, "not a number") }
         }
-        if (text.hasIndex(i)) { bubble() }
-        let value = json.toString().toFloat64();
-        if (value != value || value == Infinity || value == -Infinity) { bubble() }
+        if (text.hasIndex(i)) { throw new InvalidValue(text, "not a number") }
+        let value = json.toString().toFloat64() orelse throw new InvalidValue(text, "not a number");
+        if (value != value || value == Infinity || value == -Infinity) {
+          throw new InvalidValue(text, "not finite")
+        }
         value
       }
 
@@ -238,7 +250,7 @@ whether it exists may change before the program reads it.
     class StringType(private directive: Directive) extends ValueType<String> {
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.text") }
-      public parse(text: String): String throws Bubble { text }
+      public parse(text: String): String throws InvalidValue { text }
       public format(value: String): String { value }
       public complete(partial: String): Completion { new Completion([], directive, "") }
     }
@@ -259,11 +271,11 @@ the nearest when there's one close enough.
         messages.text("expected.oneOf", ["choices", messages.orList(allowed)])
       }
 
-      public parse(text: String): String throws Bubble {
+      public parse(text: String): String throws InvalidValue {
         for (let s of allowed) {
           if (s == text) { return s; }
         }
-        bubble()
+        throw new InvalidValue(text, "not one of the choices")
       }
 
       public format(value: String): String { value }
@@ -277,11 +289,11 @@ true, and `0`, `false`, `no`, or `off` for false, in any ASCII case.
 It isn't exported as a value type, since flags take no value on the
 command line.
 
-    let parseBoolean(text: String): Boolean throws Bubble {
+    let parseBoolean(text: String): Boolean? {
       let lower = asciiLower(text);
       if (lower == "1" || lower == "true" || lower == "yes" || lower == "on") { return true; }
       if (lower == "0" || lower == "false" || lower == "no" || lower == "off") { return false; }
-      bubble()
+      null
     }
 
     let asciiLower(text: String): String {
