@@ -51,7 +51,7 @@ public class Tour {
             if (args.getCommand().eq(add)) {
                 System.out.println("add to " + args.getValue(archive) + ": " + String.join(", ", args.getValue(files)));
                 var source = args.source(level.getParam());
-                var origin = source.eq(Source.absent) ? "default" : source.getName();
+                var origin = source.eq(Source.getAbsent()) ? "default" : source.getName();
                 System.out.println("level: " + args.getValue(level) + " (" + origin + ")");
                 var chosen = args.getMaybe(mode);
                 System.out.println("mode: " + (chosen != null ? chosen : "any"));
