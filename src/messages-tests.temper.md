@@ -234,7 +234,7 @@ A program's value type can use the table too, through `expectedIn`.
         "${expected} (${messages.text("expected.integer")})"
       }
       public parse(text: String): Int throws InvalidValue {
-        let n = ints.parse(text);
+        let n = try ints.parse(text);
         if (n % 2 != 0) { throw new InvalidValue(text, "not even") }
         n
       }
