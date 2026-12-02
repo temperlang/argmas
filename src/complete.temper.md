@@ -218,7 +218,7 @@ mistakes gets no candidates, since parsing would only report them.
         }
         if (parser.onlyPositionals) {
           // After `--`, a full command has nothing to offer either way.
-          ignore(positional(level));
+          _ = positional(level);
           return done();
         }
         let dash = startsWith(word, "-");
