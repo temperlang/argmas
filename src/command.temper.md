@@ -459,9 +459,15 @@ subcommand's ending with where it is (`in frob add`).
         out.toList()
       }
 
+Each method below declares an argument and gives a handle for reading
+its value. They're marked `@ignoredResult`, since an argument declared
+only for help, completion, or checks, or a subcommand without
+arguments of its own, leaves its handle unused.
+
 A flag: true when given, false when not (or as its environment
 variable says), or true when not given if it's `on`.
 
+      @ignoredResult
       public flag(spec: FlagSpec): Arg<Boolean> {
         new Flag(addParam({
           kind: ParamKind.flag, name: spec.name, checker: new NoValueChecker("expected.boolean"), max: 0,
@@ -472,6 +478,7 @@ variable says), or true when not given if it's `on`.
 
 A counted flag: the number of times it's given, so `-vvv` is 3.
 
+      @ignoredResult
       public count(spec: FlagSpec): Arg<Int> {
         if (spec.on) {
           specProblems.add("counted flag --${spec.name} can't be on");
@@ -486,6 +493,7 @@ A counted flag: the number of times it's given, so `-vvv` is 3.
 An option that may be left out; its value is null then. Given more
 than once, the last value wins.
 
+      @ignoredResult
       public option<T>(type: ValueType<T>, spec: OptionSpec): MaybeArg<T> {
         new MaybeValue<T>(addParam(optionSettings(type, spec)), type)
       }
@@ -493,6 +501,7 @@ than once, the last value wins.
 An option with a default, used when it's given neither as an argument
 nor in its environment variable.
 
+      @ignoredResult
       public optionOr<T>(type: ValueType<T>, fallback: T, spec: OptionSpec): Arg<T> {
         let settings = optionSettings(type, spec);
         settings.defaultText = type.format(fallback);
@@ -502,6 +511,7 @@ nor in its environment variable.
 An option that must be given, as an argument or in its environment
 variable.
 
+      @ignoredResult
       public required<T>(type: ValueType<T>, spec: OptionSpec): Arg<T> {
         let settings = optionSettings(type, spec);
         settings.required = true;
@@ -511,6 +521,7 @@ variable.
 An option that may be given any number of times, keeping every value.
 Its environment variable gives one value.
 
+      @ignoredResult
       public repeated<T>(type: ValueType<T>, spec: OptionSpec): Arg<List<T>> {
         let settings = optionSettings(type, spec);
         settings.repeated = true;
@@ -519,6 +530,7 @@ Its environment variable gives one value.
 
 One positional argument, which must be there.
 
+      @ignoredResult
       public positional<T>(type: ValueType<T>, spec: PositionalSpec): Arg<T> {
         let one: PositionalSpec = { name: spec.name, help: spec.help, min: 1, max: 1, completer: spec.completer };
         new Value<T>(positionalParam(type, one), type, null)
@@ -528,6 +540,7 @@ Positional arguments, from `spec.min` to `spec.max`. With several
 lists, each gets its minimum, and the rest go to the earliest that
 takes more, so `SRC... DEST` works.
 
+      @ignoredResult
       public positionals<T>(type: ValueType<T>, spec: PositionalSpec): Arg<List<T>> {
         new Values<T>(positionalParam(type, spec), type)
       }
@@ -767,6 +780,7 @@ grandparent's, and so on.
 subcommand and returns its own `Command`, with its own arguments, help,
 errors, and, if it likes, subcommands of its own.
 
+      @ignoredResult
       public subcommand(spec: SubcommandSpec): Command {
         let sub = new Command({ class: CommandSpec, name: spec.name, about: spec.about, version: spec.version, commandOptional: spec.commandOptional });
         sub.up = this;
