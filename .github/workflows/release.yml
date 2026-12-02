@@ -35,7 +35,7 @@ concurrency:
 env:
   # test.yml's, which `check` requires, so a release is built by the
   # compiler CI tested it with.
-  TEMPEST_COMMIT: 709467bfd51234d1df388805ed4e358766a01b23
+  TEMPEST_COMMIT: 7fdca84ece0c613528e2fa67ec21ead4e0cb5f26
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
