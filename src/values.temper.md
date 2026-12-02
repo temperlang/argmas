@@ -207,7 +207,7 @@ and digits on both sides of a point.
           if (!exponentDigits) { return null }
         }
         if (text.hasIndex(i)) { return null }
-        let value = json.toString().toFloat64() ?? return null;
+        let value = json.toString().toFloat64()?;
         if (value != value || value == Infinity || value == -Infinity) { return null }
         value
       }
