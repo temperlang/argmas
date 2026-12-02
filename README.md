@@ -25,7 +25,7 @@ let mode = cli.option(choices(["fast", "slow"]), { name: "mode", help: "How to g
 let files = cli.positionals(strings, { name: "FILE", min: 1, help: "Files to frobnicate." });
 
 // Each value has its handle's type, checked when the program compiles.
-let args = cli.parse(["-vv", "--level=5", "a.txt", "b.txt"]) as Args orelse panic();
+let args = cli.parse(["-vv", "--level=5", "a.txt", "b.txt"]) as Args;
 args.get(verbose); // 2, an Int
 args.get(level);   // 5, an Int (3 by default, or from FROB_LEVEL)
 args.get(mode);    // null, a String?
@@ -33,14 +33,14 @@ args.get(files);   // ["a.txt", "b.txt"], a List<String>
 
 // Mistakes are values, not exceptions, with a suggestion when there's
 // a near miss.
-let error = cli.parse(["--levle", "5", "a.txt"]) as ArgError orelse panic();
+let error = cli.parse(["--levle", "5", "a.txt"]) as ArgError;
 error.text();
 // frob: unknown option --levle; did you mean --level?
 // Usage: frob [OPTIONS] FILE...
 // Try 'frob --help' for more information.
 
 // --help gives the help, wrapped to the width given (80 by default).
-(cli.parse(["--help"]) as Output orelse panic()).text();
+(cli.parse(["--help"]) as Output).text();
 // Frobnicate files.
 //
 // Usage: frob [OPTIONS] FILE...
@@ -77,7 +77,7 @@ let force = add.flag({ name: "force", short: "f", help: "Add ignored files too."
 let paths = add.positionals(strings, { name: "PATH", min: 1 });
 let rm = git.subcommand({ name: "rm", about: "Remove files.", aliases: ["remove"] });
 
-let args = git.parse(["add", "-qf", "a.txt"]) as Args orelse panic();
+let args = git.parse(["add", "-qf", "a.txt"]) as Args;
 when (args.command) {
   add -> args.get(paths);  // ["a.txt"], with args.get(force) and args.get(quiet) true
   rm -> ...;
@@ -96,7 +96,7 @@ in the style a command chooses, with help to match: `Style.singleDash`
 let cli = new Command({ name: "frob", style: Style.windows });
 let verbose = cli.flag({ name: "verbose", short: "v", help: "Say more." });
 let out = cli.option(strings, { name: "out", help: "Where to write." });
-let args = cli.parse(["/V", "/out:C:\\x.txt"]) as Args orelse panic();
+let args = cli.parse(["/V", "/out:C:\\x.txt"]) as Args;
 args.get(verbose); // true: Windows names ignore case
 args.get(out);     // "C:\\x.txt"
 // `frob /?` gives the help:

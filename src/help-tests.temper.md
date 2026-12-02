@@ -210,7 +210,7 @@ built in, and when it takes both, help isn't built in at all.
         "Options:
         "  -h, --help  Mine.
       );
-      let error = both.parse(["--bogus"]) as ArgError orelse panic();
+      let error = both.parse(["--bogus"]) as ArgError;
       assert(error.text() == """
         "both: unknown option --bogus
         "Usage: both [OPTIONS]

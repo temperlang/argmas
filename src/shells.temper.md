@@ -76,7 +76,7 @@ digits, with anything else as `_`.
       for (var i = String.begin; name.hasIndex(i); i = name.next(i)) {
         let c = name[i];
         let keep = (c >= char'a' && c <= char'z') || (c >= char'A' && c <= char'Z') || isDigit(c);
-        sb.appendCodePoint(if (keep) { c } else { char'_' }) orelse panic();
+        sb.appendCodePoint(if (keep) { c } else { char'_' });
       }
       sb.toString()
     }
@@ -90,7 +90,7 @@ The name in single quotes, with each `'` in it written as `escaped`.
         if (name[i] == char'\'') {
           sb.append(escaped);
         } else {
-          sb.appendCodePoint(name[i]) orelse panic();
+          sb.appendCodePoint(name[i]);
         }
       }
       sb.append("'");
@@ -103,7 +103,7 @@ The name in single quotes, with each `'` in it written as `escaped`.
       for (var i = String.begin; name.hasIndex(i); i = name.next(i)) {
         let c = name[i];
         if (c == char'\'' || c == char'\\') { sb.append("\\"); }
-        sb.appendCodePoint(c) orelse panic();
+        sb.appendCodePoint(c);
       }
       sb.append("'");
       sb.toString()

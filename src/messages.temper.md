@@ -133,7 +133,7 @@ given stays as it is.
         if (c == char'{' || c == char'}') {
           out.append(template.slice(start, i));
           if (template.hasIndex(after) && template[after] == c) {
-            out.appendCodePoint(c) orelse panic();
+            out.appendCodePoint(c);
             i = template.next(after);
           } else if (c == char'{') {
             let close = template.indexOf("}", after);

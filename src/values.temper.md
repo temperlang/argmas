@@ -20,9 +20,9 @@ use their messages, and a program's types can too.
 
       public expectedIn(messages: MessageTable): String { expected }
 
-The value the text means, or a bubble when it means none.
+The value the text means, or null when it means none.
 
-      public parse(text: String): T throws Bubble;
+      public parse(text: String): T?;
 
 The text for a value, for defaults in help, so that parsing it gives
 the value back.
@@ -67,8 +67,8 @@ errors, the same in every language.
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.integer") }
 
-      public parse(text: String): Int throws Bubble {
-        integerText(text, "2147483647", "2147483648").toInt32()
+      public parse(text: String): Int? {
+        integerText(text, "2147483647", "2147483648")?.toInt32()
       }
 
       public format(value: Int): String { value.toString() }
@@ -84,8 +84,8 @@ sizes, timestamps, and other numbers past 32 bits.
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.integer") }
 
-      public parse(text: String): Int64 throws Bubble {
-        integerText(text, "9223372036854775807", "9223372036854775808").toInt64()
+      public parse(text: String): Int64? {
+        integerText(text, "9223372036854775807", "9223372036854775808")?.toInt64()
       }
 
       public format(value: Int64): String { value.toString() }
@@ -96,9 +96,9 @@ to each language's conversion, so every language agrees on the edges.
 `integerText` gives the integer in JSON's syntax (no `+`, no leading
 zeros), which `toInt32` and `toInt64` read the same everywhere, when
 its magnitude is at most `most` (or `mostNegative` with a `-`), and
-bubbles otherwise.
+null otherwise.
 
-    let integerText(text: String, most: String, mostNegative: String): String throws Bubble {
+    let integerText(text: String, most: String, mostNegative: String): String? {
       let digits = new StringBuilder();
       var negative = false;
       var seenDigit = false;
@@ -111,16 +111,16 @@ bubbles otherwise.
           seenDigit = true;
           if (c != char'0' || significant) {
             significant = true;
-            digits.appendCodePoint(c) orelse panic();
+            digits.appendCodePoint(c);
           }
         } else {
-          bubble();
+          return null;
         }
       }
-      if (!seenDigit) { bubble() }
+      if (!seenDigit) { return null }
       let magnitude = digits.toString();
       if (magnitude.isEmpty) { return "0"; }
-      if (!atMost(magnitude, if (negative) { mostNegative } else { most })) { bubble() }
+      if (!atMost(magnitude, if (negative) { mostNegative } else { most })) { return null }
       if (negative) { "-${magnitude}" } else { magnitude }
     }
 
@@ -155,7 +155,7 @@ and `1e999` are errors.
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.number") }
 
-      public parse(text: String): Float64 throws Bubble {
+      public parse(text: String): Float64? {
 
 The text is checked here and rewritten in JSON's number syntax, which
 `toFloat64` reads the same way everywhere: no `+`, no leading zeros,
@@ -172,7 +172,7 @@ and digits on both sides of a point.
         while (text.hasIndex(i) && isDigit(text[i])) {
           wholeDigits = true;
           if (text[i] != char'0' || whole.toString() != "") {
-            whole.appendCodePoint(text[i]) orelse panic();
+            whole.appendCodePoint(text[i]);
           }
           i = text.next(i);
         }
@@ -183,14 +183,14 @@ and digits on both sides of a point.
           i = text.next(i);
           let fraction = new StringBuilder();
           while (text.hasIndex(i) && isDigit(text[i])) {
-            fraction.appendCodePoint(text[i]) orelse panic();
+            fraction.appendCodePoint(text[i]);
             fractionDigits = true;
             i = text.next(i);
           }
           if (fractionDigits) { json.append(".${fraction.toString()}"); }
         }
         // `.`, `-`, and `e5` alone aren't numbers.
-        if (!wholeDigits && !fractionDigits) { bubble() }
+        if (!wholeDigits && !fractionDigits) { return null }
         if (text.hasIndex(i) && (text[i] == char'e' || text[i] == char'E')) {
           json.append("e");
           i = text.next(i);
@@ -200,15 +200,15 @@ and digits on both sides of a point.
           }
           var exponentDigits = false;
           while (text.hasIndex(i) && isDigit(text[i])) {
-            json.appendCodePoint(text[i]) orelse panic();
+            json.appendCodePoint(text[i]);
             exponentDigits = true;
             i = text.next(i);
           }
-          if (!exponentDigits) { bubble() }
+          if (!exponentDigits) { return null }
         }
-        if (text.hasIndex(i)) { bubble() }
-        let value = json.toString().toFloat64();
-        if (value != value || value == Infinity || value == -Infinity) { bubble() }
+        if (text.hasIndex(i)) { return null }
+        let value = json.toString().toFloat64() ?? return null;
+        if (value != value || value == Infinity || value == -Infinity) { return null }
         value
       }
 
@@ -238,7 +238,7 @@ whether it exists may change before the program reads it.
     class StringType(private directive: Directive) extends ValueType<String> {
       public get expected(): String { expectedIn(new MessageTable()) }
       public expectedIn(messages: MessageTable): String { messages.text("expected.text") }
-      public parse(text: String): String throws Bubble { text }
+      public parse(text: String): String? { text }
       public format(value: String): String { value }
       public complete(partial: String): Completion { new Completion([], directive, "") }
     }
@@ -259,11 +259,11 @@ the nearest when there's one close enough.
         messages.text("expected.oneOf", ["choices", messages.orList(allowed)])
       }
 
-      public parse(text: String): String throws Bubble {
+      public parse(text: String): String? {
         for (let s of allowed) {
           if (s == text) { return s; }
         }
-        bubble()
+        return null
       }
 
       public format(value: String): String { value }
@@ -277,18 +277,18 @@ true, and `0`, `false`, `no`, or `off` for false, in any ASCII case.
 It isn't exported as a value type, since flags take no value on the
 command line.
 
-    let parseBoolean(text: String): Boolean throws Bubble {
+    let parseBoolean(text: String): Boolean? {
       let lower = asciiLower(text);
       if (lower == "1" || lower == "true" || lower == "yes" || lower == "on") { return true; }
       if (lower == "0" || lower == "false" || lower == "no" || lower == "off") { return false; }
-      bubble()
+      return null
     }
 
     let asciiLower(text: String): String {
       let sb = new StringBuilder();
       for (var i = String.begin; text.hasIndex(i); i = text.next(i)) {
         let c = text[i];
-        sb.appendCodePoint(if (c >= char'A' && c <= char'Z') { c + 32 } else { c }) orelse panic();
+        sb.appendCodePoint(if (c >= char'A' && c <= char'Z') { c + 32 } else { c });
       }
       sb.toString()
     }

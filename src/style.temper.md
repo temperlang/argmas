@@ -143,7 +143,7 @@ Whether two names match, ignoring ASCII case when asked.
       let sb = new StringBuilder();
       for (var i = String.begin; text.hasIndex(i); i = text.next(i)) {
         let c = text[i];
-        sb.appendCodePoint(if (c >= char'A' && c <= char'Z') { c + 32 } else { c }) orelse panic();
+        sb.appendCodePoint(if (c >= char'A' && c <= char'Z') { c + 32 } else { c });
       }
       sb.toString()
     }

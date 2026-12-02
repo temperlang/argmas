@@ -118,7 +118,7 @@ Numbers are values unless they name an option; `-` and `--` are as in
       let digits = new Command({ name: "d", style: Style.singleDash });
       let two = digits.flag({ name: "2" });
       digits.positionals(strings, { name: "N" });
-      let args = digits.parse(["-2", "-3"]) as Args orelse panic();
+      let args = digits.parse(["-2", "-3"]) as Args;
       assert(args.get(two));
     }
 
@@ -185,7 +185,7 @@ that names no option is its value.
       bare.flag({ name: "verbose", short: "v" });
       assert(outcome(bare.parse(["/verbos"])) == "unknownOption: unknown option /verbos; did you mean /verbose?");
       assert(outcome(bare.parse(["/x"])) == "unknownOption: unknown option /x");
-      let error = bare.parse(["/x"]) as ArgError orelse panic();
+      let error = bare.parse(["/x"]) as ArgError;
       assert(error.text() == """
         "bare: unknown option /x
         "Usage: bare [OPTIONS]
@@ -253,7 +253,7 @@ parent's option given too late uses the form typed.
       let add = cli.subcommand({ name: "add", about: "Add files." });
       let force = add.flag({ name: "force", short: "f", help: "Add ignored files too." });
       add.positionals(strings, { name: "PATH" });
-      let args = cli.parse(["/dir:src", "add", "/F", "/q", "/tmp/a"]) as Args orelse panic();
+      let args = cli.parse(["/dir:src", "add", "/F", "/q", "/tmp/a"]) as Args;
       assert(args.command == add);
       assert(args.get(force));
       assert(args.get(quiet));
@@ -411,7 +411,7 @@ help, follow the style too.
       assert(usage(Style.gnu) == "Usage: u [OPTIONS] --name <NAME>\n");
       assert(usage(Style.singleDash) == "Usage: u [OPTIONS] -name <NAME>\n");
       assert(usage(Style.windows) == "Usage: u [OPTIONS] /name:<NAME>\n");
-      let error = new Styled(Style.singleDash, null).cli.parse(["-bogus"]) as ArgError orelse panic();
+      let error = new Styled(Style.singleDash, null).cli.parse(["-bogus"]) as ArgError;
       assert(error.text() == """
         "frob: unknown option -bogus
         "Usage: frob [OPTIONS] [FILE]...

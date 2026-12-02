@@ -120,7 +120,7 @@ A program matches `args.command` against the commands it declared.
     test("matching the command that ran") {
       let t = new Tree();
       let which(argv: List<String>): String {
-        let args = t.cli.parse(argv) as Args orelse panic();
+        let args = t.cli.parse(argv) as Args;
         when (args.command) {
           t.add -> "add";
           t.rm -> "rm";
@@ -196,7 +196,7 @@ Reading an argument of a command that didn't run gives its default.
 
     test("arguments of commands that didn't run") {
       let t = new Tree();
-      let args = t.cli.parse(["rm", "a"]) as Args orelse panic();
+      let args = t.cli.parse(["rm", "a"]) as Args;
       assert(!args.get(t.force));
       assert(args.get(t.addFiles).isEmpty);
       assert(!args.get(t.dryRun));
@@ -238,7 +238,7 @@ optional; `--` doesn't select one.
       let cli = new Command({ name: "opt", commandOptional: true });
       let v = cli.flag({ name: "v", short: "v" });
       let sub = cli.subcommand({ name: "sub" });
-      let args = cli.parse(["-v"]) as Args orelse panic();
+      let args = cli.parse(["-v"]) as Args;
       assert(args.command == cli);
       assert(args.get(v));
       assert(outcome(cli.parse(["sub"])) == "ok");
@@ -266,14 +266,14 @@ commands.
       let target = cli.positionals(strings, { name: "TARGET", max: 1 });
       let build = cli.subcommand({ name: "build" });
       let jobs = build.optionOr(ints, 1, { name: "jobs", short: "j" });
-      let args = cli.parse(["x", "build", "-j", "4"]) as Args orelse panic();
+      let args = cli.parse(["x", "build", "-j", "4"]) as Args;
       assert(args.command == build);
       assert(commas(args.get(target)) == "x");
       assert(args.get(jobs) == 4);
-      let named = cli.parse(["--", "build"]) as Args orelse panic();
+      let named = cli.parse(["--", "build"]) as Args;
       assert(named.command == cli);
       assert(commas(named.get(target)) == "build");
-      let other = cli.parse(["clean"]) as Args orelse panic();
+      let other = cli.parse(["clean"]) as Args;
       assert(commas(other.get(target)) == "clean");
       assert(outcome(cli.parse(["x", "y"])) == "tooManyPositionals: unexpected argument 'y'");
       assert(cli.usage() == "Usage: make [OPTIONS] [TARGET] [COMMAND]\n");
@@ -329,7 +329,7 @@ built in.
       let cli = new Command({ name: "h" });
       let mine = cli.subcommand({ name: "help", about: "Mine." });
       let topic = mine.positionals(strings, { name: "TOPIC" });
-      let args = cli.parse(["help", "x"]) as Args orelse panic();
+      let args = cli.parse(["help", "x"]) as Args;
       assert(args.command == mine);
       assert(commas(args.get(topic)) == "x");
       assert(!cli.builtInHelpCommand);
@@ -387,13 +387,13 @@ first.
 
     test("subcommand error reports") {
       let t = new Tree();
-      let error = t.cli.parse(["add", "--forse"]) as ArgError orelse panic();
+      let error = t.cli.parse(["add", "--forse"]) as ArgError;
       assert(error.text() == """
         "frob: unknown option --forse; did you mean --force?
         "Usage: frob add [OPTIONS] FILE...
         "Try 'frob add --help' for more information.
       );
-      let missing = t.cli.parse(["remote"]) as ArgError orelse panic();
+      let missing = t.cli.parse(["remote"]) as ArgError;
       assert(missing.text() == """
         "frob: missing command; expected one of add, list
         "Usage: frob remote [OPTIONS] COMMAND
@@ -521,6 +521,6 @@ include those inherited, after its own.
         "  -h, --help     Show this help and exit.
       );
       assert(t.remoteAdd.usage() == "Usage: frob remote add [OPTIONS] NAME URL\n");
-      let help = t.cli.parse(["help", "remote", "add"]) as Output orelse panic();
+      let help = t.cli.parse(["help", "remote", "add"]) as Output;
       assert(help.text() == t.remoteAdd.help());
     }

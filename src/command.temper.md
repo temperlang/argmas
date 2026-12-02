@@ -293,7 +293,7 @@ value's type, with a `Checker`.
 
     class TypeChecker<T>(private type: ValueType<T>) extends Checker {
       public accepts(text: String): Boolean {
-        do { type.parse(text); true } orelse false
+        type.parse(text) != null
       }
       public complete(partial: String): Completion { type.complete(partial) }
       public expected(messages: MessageTable): String { type.expectedIn(messages) }
@@ -373,7 +373,7 @@ number from the environment.
     class Counter(public param: Param) extends Arg<Int> {
       public read(found: Found): Int {
         var n = 0;
-        for (let v of found.values) { n += ints.parse(v) orelse 0; }
+        for (let v of found.values) { n += ints.parse(v) ?? 0; }
         n
       }
     }
@@ -387,7 +387,7 @@ An option with no default and not required might be absent.
       public read(found: Found): T? {
         let text = found.last;
         if (text == null) { return null; }
-        type.parse(text) orelse panic()
+        type.parse(text) ?? panic()
       }
     }
 
@@ -401,7 +401,7 @@ argument always has a value.
     ) extends Arg<T> {
       public read(found: Found): T {
         let text = found.last;
-        if (text != null) { return type.parse(text) orelse panic(); }
+        if (text != null) { return type.parse(text) ?? panic(); }
         fallback ?? panic()
       }
     }
@@ -415,7 +415,7 @@ given, in order.
     ) extends Arg<List<T>> {
       public read(found: Found): List<T> {
         let out = new ListBuilder<T>();
-        for (let text of found.values) { out.add(type.parse(text) orelse panic()); }
+        for (let text of found.values) { out.add(type.parse(text) ?? panic()); }
         out.toList()
       }
     }
@@ -1072,7 +1072,7 @@ The text after the first `n` code points.
       let sb = new StringBuilder();
       for (var i = String.begin; text.hasIndex(i); i = text.next(i)) {
         let c = text[i];
-        sb.appendCodePoint(if (c >= char'a' && c <= char'z') { c - 32 } else { c }) orelse panic();
+        sb.appendCodePoint(if (c >= char'a' && c <= char'z') { c - 32 } else { c });
       }
       sb.toString()
     }

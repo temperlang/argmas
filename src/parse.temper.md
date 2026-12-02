@@ -36,7 +36,7 @@ The variable's value, or null when it isn't set.
     }
 
     export class MapEnvironment(private vars: Mapped<String, String>) extends Environment {
-      public get(name: String): String? { vars.get(name) orelse null }
+      public get(name: String): String? { vars.getOrNull(name) }
     }
 
 ## Results
@@ -955,14 +955,14 @@ that is set and not empty.
           let text = e.get(name);
           if (text == null || text.isEmpty) { continue; }
           if (p.kind == ParamKind.flag) {
-            let b = parseBoolean(text) orelse null;
+            let b = parseBoolean(text);
             if (b == null) {
               fail(command, ErrorKind.invalidValue, invalidValueMessage(top.messages, text, longForm(command.style, p), name, p.expected(top.messages), null));
               continue;
             }
             level.values[p.index].add(if (b) { "true" } else { "false" });
           } else if (p.kind == ParamKind.count) {
-            let n = ints.parse(text) orelse -1;
+            let n = ints.parse(text) ?? -1;
             if (n < 0) {
               fail(command, ErrorKind.invalidValue, invalidValueMessage(top.messages, text, longForm(command.style, p), name, p.expected(top.messages), null));
               continue;
@@ -1162,7 +1162,7 @@ Whether the text is a negative (or signed) number, such as `-5`,
 `-1.5`, or `-2e3`, which is a value rather than an option.
 
     let looksLikeNumber(text: String): Boolean {
-      do { floats.parse(text); true } orelse false
+      floats.parse(text) != null
     }
 
     let hasDigitShort(params: List<Param>): Boolean {

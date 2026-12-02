@@ -266,17 +266,17 @@ anywhere else is an ordinary word.
 
     test("__complete through parse") {
       let cli = frob(Style.gnu, null);
-      let out = cli.parse(["__complete", "1", "--mode", "f"]) as Output orelse panic();
+      let out = cli.parse(["__complete", "1", "--mode", "f"]) as Output;
       assert(out.kind == OutputKind.completions);
       assert(out.exitStatus == 0);
       assert(out.text() == "fast\n:none\n");
-      assert((cli.parse(["__complete", "0"]) as Output orelse panic()).text() == ":files\n");
-      assert((cli.parse(["__complete", "x", "--v"]) as Output orelse panic()).text() == ":none\n");
-      assert((cli.parse(["__complete"]) as Output orelse panic()).text() == ":none\n");
-      let args = cli.parse(["a", "__complete"]) as Args orelse panic();
+      assert((cli.parse(["__complete", "0"]) as Output).text() == ":files\n");
+      assert((cli.parse(["__complete", "x", "--v"]) as Output).text() == ":none\n");
+      assert((cli.parse(["__complete"]) as Output).text() == ":none\n");
+      let args = cli.parse(["a", "__complete"]) as Args;
       assert(args.command.path == "frob");
       let git = minigit();
-      assert((git.parse(["__complete", "1", "remote", "l"]) as Output orelse panic()).text() == "list\tList remotes.\n:none\n");
+      assert((git.parse(["__complete", "1", "remote", "l"]) as Output).text() == "list\tList remotes.\n:none\n");
     }
 
 `__complete` can't be a top command's subcommand, which would hide
@@ -286,7 +286,7 @@ no candidates.
     test("__complete is reserved") {
       let cli = new Command({ name: "frob" });
       cli.subcommand({ name: "__complete" });
-      let error = cli.parse(["x"]) as ArgError orelse panic();
+      let error = cli.parse(["x"]) as ArgError;
       assert(error.message == "invalid command spec: command name '__complete' is reserved for completions");
       assert(shown(cli.complete([""])) == "(none)");
       let deeper = new Command({ name: "frob" });
@@ -354,19 +354,19 @@ prints the script, winning over errors other than asking for help.
       let cli = frob(Style.gnu, null);
       assert(shown(cli.complete(["--completions", ""])) == "bash zsh fish powershell");
       assert(shown(cli.complete(["--completions=f"])) == "--completions=fish");
-      let out = cli.parse(["--completions", "fish"]) as Output orelse panic();
+      let out = cli.parse(["--completions", "fish"]) as Output;
       assert(out.kind == OutputKind.completionScript);
       assert(out.text() == cli.completionScript(Shell.fish));
-      assert((cli.parse(["--bogus", "--completions=zsh"]) as Output orelse panic()).text() == cli.completionScript(Shell.zsh));
-      assert((cli.parse(["--completions=zsh", "--help"]) as Output orelse panic()).isHelp);
-      let error = cli.parse(["--completions", "cmd"]) as ArgError orelse panic();
+      assert((cli.parse(["--bogus", "--completions=zsh"]) as Output).text() == cli.completionScript(Shell.zsh));
+      assert((cli.parse(["--completions=zsh", "--help"]) as Output).isHelp);
+      let error = cli.parse(["--completions", "cmd"]) as ArgError;
       assert(error.message == "invalid value 'cmd' for --completions: expected one of bash, zsh, fish, powershell");
-      let near = cli.parse(["--completions", "fihs"]) as ArgError orelse panic();
+      let near = cli.parse(["--completions", "fihs"]) as ArgError;
       assert(near.message == "invalid value 'fihs' for --completions: expected one of bash, zsh, fish, powershell; did you mean fish?");
-      let missing = cli.parse(["--completions"]) as ArgError orelse panic();
+      let missing = cli.parse(["--completions"]) as ArgError;
       assert(missing.message == "option --completions needs a value");
       let win = frob(Style.windows, null);
-      assert((win.parse(["/COMPLETIONS:bash"]) as Output orelse panic()).text() == win.completionScript(Shell.bash));
+      assert((win.parse(["/COMPLETIONS:bash"]) as Output).text() == win.completionScript(Shell.bash));
     }
 
 It's off by default, only on the top command, and a program may take
@@ -375,7 +375,7 @@ the name for itself.
     test("--completions is opt-in") {
       let plain = new Command({ name: "frob" });
       assert(!plain.builtInCompletions);
-      let error = plain.parse(["--completions", "bash"]) as ArgError orelse panic();
+      let error = plain.parse(["--completions", "bash"]) as ArgError;
       assert(error.message == "unknown option --completions");
       let git = new Command({ name: "minigit", completions: true });
       let add = git.subcommand({ name: "add" });

@@ -139,7 +139,7 @@ let remote = cli.subcommand({ name: "remote", about: "Manage remotes." });
 let remoteAdd = remote.subcommand({ name: "add", about: "Add a remote." });
 
 // After matching `Output` and `ArgError` as above:
-let args = cli.parse(argv, env) as Args orelse ...;
+let args = cli.parse(argv, env) as Args;
 when (args.command) {
   add -> ...;        // args.get(force), args.get(verbose)
   rm -> ...;

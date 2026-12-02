@@ -3,10 +3,10 @@
 Each value type's accepted text, the same in every language. The
 helpers parse with a type, giving a marker value when it fails.
 
-    let showInt(text: String): String { (ints.parse(text) orelse -999).toString() }
-    let fl(text: String): Float64 { floats.parse(text) orelse -1.0 }
-    let okFloat(text: String): Boolean { do { floats.parse(text); true } orelse false }
-    let str(type: ValueType<String>, text: String): String { type.parse(text) orelse "(no)" }
+    let showInt(text: String): String { (ints.parse(text) ?? -999).toString() }
+    let fl(text: String): Float64 { floats.parse(text) ?? -1.0 }
+    let okFloat(text: String): Boolean { floats.parse(text) != null }
+    let str(type: ValueType<String>, text: String): String { type.parse(text) ?? "(no)" }
 
 ## Integers
 
@@ -33,7 +33,7 @@ helpers parse with a type, giving a marker value when it fails.
 
 `ints64` takes the same text, within 64 bits.
 
-    let showInt64(text: String): String { (ints64.parse(text) orelse -999i64).toString() }
+    let showInt64(text: String): String { (ints64.parse(text) ?? -999i64).toString() }
 
     test("64-bit integers") {
       assert(showInt64("0") == "0");
@@ -46,7 +46,7 @@ helpers parse with a type, giving a marker value when it fails.
       assert(showInt64("9223372036854775807") == "9223372036854775807");
       assert(showInt64("-9223372036854775808") == "-9223372036854775808");
       assert(showInt64("00009223372036854775807") == "9223372036854775807");
-      assert((ints64.parse("9007199254740993") orelse 0i64) == 9007199254740993i64);
+      assert((ints64.parse("9007199254740993") ?? 0i64) == 9007199254740993i64);
       assert(ints64.expected == "an integer");
     }
 
@@ -68,15 +68,15 @@ the same errors, and a default in help.
       let size = cli.optionOr(ints64, 4294967296i64, { name: "size", short: "s", help: "How many bytes.", env: "DD_SIZE" });
       let skip = cli.option(ints64, { name: "skip" });
       let offsets = cli.positionals(ints64, { name: "OFFSET" });
-      let none = cli.parse([]) as Args orelse panic();
+      let none = cli.parse([]) as Args;
       assert(none.get(size) == 4294967296i64);
       assert(none.get(skip) == null);
-      let args = cli.parse(["-s", "-9223372036854775808", "--skip=8589934592", "1", "-5000000000"]) as Args orelse panic();
+      let args = cli.parse(["-s", "-9223372036854775808", "--skip=8589934592", "1", "-5000000000"]) as Args;
       assert(args.get(size) == -9223372036854775807i64 - 1i64);
       assert((args.get(skip) ?? 0i64) == 8589934592i64);
       let offsetList = args.get(offsets);
       assert(offsetList.length == 2 && offsetList[0] == 1i64 && offsetList[1] == -5000000000i64);
-      let fromEnv = cli.parse([], new MapEnvironment(new Map([new Pair("DD_SIZE", "9223372036854775807")]))) as Args orelse panic();
+      let fromEnv = cli.parse([], new MapEnvironment(new Map([new Pair("DD_SIZE", "9223372036854775807")]))) as Args;
       assert(fromEnv.get(size) == 9223372036854775807i64);
       assert(outcome(cli.parse(["--size=9223372036854775808"])) == "invalidValue: invalid value '9223372036854775808' for --size: expected an integer");
       assert(outcome(cli.parse(["x"])) == "invalidValue: invalid value 'x' for OFFSET: expected an integer");
@@ -131,13 +131,13 @@ the same errors, and a default in help.
 
     test("booleans") {
       for (let t of ["1", "true", "TRUE", "Yes", "on"]) {
-        assert(parseBoolean(t) orelse false) { "'${t}' is true" }
+        assert(parseBoolean(t) ?? false) { "'${t}' is true" }
       }
       for (let t of ["0", "false", "No", "OFF"]) {
-        assert(!(parseBoolean(t) orelse true)) { "'${t}' is false" }
+        assert(!(parseBoolean(t) ?? true)) { "'${t}' is false" }
       }
       for (let t of ["", "y", "2", " true"]) {
-        assert(do { parseBoolean(t); false } orelse true) { "'${t}' is neither" }
+        assert(parseBoolean(t) == null) { "'${t}' is neither" }
       }
     }
 
@@ -161,9 +161,9 @@ own message.
 
     class Port extends ValueType<Int> {
       public get expected(): String { "a port number from 1 to 65535" }
-      public parse(text: String): Int throws Bubble {
-        let n = ints.parse(text);
-        if (n < 1 || n > 65535) { bubble() }
+      public parse(text: String): Int? {
+        let n = ints.parse(text) ?? return null;
+        if (n < 1 || n > 65535) { return null }
         n
       }
       public format(value: Int): String { value.toString() }
@@ -172,7 +172,7 @@ own message.
     test("a custom value type") {
       let cli = new Command({ name: "serve" });
       let port = cli.optionOr(new Port(), 8080, { name: "port", short: "p" });
-      let args = cli.parse(["-p", "443"]) as Args orelse panic();
+      let args = cli.parse(["-p", "443"]) as Args;
       assert(args.get(port) == 443);
       assert(outcome(cli.parse(["-p", "0"])) == "invalidValue: invalid value '0' for --port: expected a port number from 1 to 65535");
       assert(contains(cli.help(), "[default: 8080]"));

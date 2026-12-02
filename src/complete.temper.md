@@ -126,7 +126,7 @@ tab or line break in its value is left out.
       let sb = new StringBuilder();
       for (var i = String.begin; text.hasIndex(i); i = text.next(i)) {
         let c = text[i];
-        sb.appendCodePoint(if (c == char'\t' || c == char'\n' || c == char'\r') { char' ' } else { c }) orelse panic();
+        sb.appendCodePoint(if (c == char'\t' || c == char'\n' || c == char'\r') { char' ' } else { c });
       }
       sb.toString()
     }
@@ -172,7 +172,7 @@ not listed in help.
 
     let completionRequest(command: Command, argv: List<String>): Completion {
       if (argv.length < 2) { return noCompletion(); }
-      let index = ints.parse(argv[1]) orelse -1;
+      let index = ints.parse(argv[1]) ?? -1;
       if (index < 0) { return noCompletion(); }
       completeWords(command, argv.slice(2, argv.length), index)
     }

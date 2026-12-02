@@ -10,7 +10,7 @@ drift from what Argmas does.
       let mode = cli.option(choices(["fast", "slow"]), { name: "mode", help: "How to go about it." });
       let files = cli.positionals(strings, { name: "FILE", min: 1, help: "Files to frobnicate." });
 
-      let args = cli.parse(["-vv", "--level=5", "a.txt", "b.txt"]) as Args orelse panic();
+      let args = cli.parse(["-vv", "--level=5", "a.txt", "b.txt"]) as Args;
       let v: Int = args.get(verbose);
       let n: Int = args.get(level);
       let m: String? = args.get(mode);
@@ -20,10 +20,10 @@ drift from what Argmas does.
       assert(m == null);
       assert(f.join(" ") { (s: String): String => s } == "a.txt b.txt");
 
-      let fromEnv = cli.parse(["a.txt"], new MapEnvironment(new Map([new Pair("FROB_LEVEL", "9")]))) as Args orelse panic();
+      let fromEnv = cli.parse(["a.txt"], new MapEnvironment(new Map([new Pair("FROB_LEVEL", "9")]))) as Args;
       assert(fromEnv.get(level) == 9);
 
-      let error = cli.parse(["--levle", "5", "a.txt"]) as ArgError orelse panic();
+      let error = cli.parse(["--levle", "5", "a.txt"]) as ArgError;
       assert(error.message == "unknown option --levle; did you mean --level?");
       assert(error.exitStatus == 2);
       assert(error.text() == """
@@ -32,7 +32,7 @@ drift from what Argmas does.
         "Try 'frob --help' for more information.
       );
 
-      let help = cli.parse(["--help"]) as Output orelse panic();
+      let help = cli.parse(["--help"]) as Output;
       assert(help.text() == """
         "Frobnicate files.
         "
@@ -60,7 +60,7 @@ The subcommands example.
       let paths = add.positionals(strings, { name: "PATH", min: 1 });
       let rm = git.subcommand({ name: "rm", about: "Remove files.", aliases: ["remove"] });
 
-      let args = git.parse(["add", "-qf", "a.txt"]) as Args orelse panic();
+      let args = git.parse(["add", "-qf", "a.txt"]) as Args;
       let ran = when (args.command) {
         add -> commas(args.get(paths));
         rm -> "rm";
@@ -70,10 +70,10 @@ The subcommands example.
       assert(args.get(force));
       assert(args.get(quiet));
 
-      let help = git.parse(["help", "add"]) as Output orelse panic();
+      let help = git.parse(["help", "add"]) as Output;
       assert(help.text() == add.help());
-      assert((git.parse(["add", "--help"]) as Output orelse panic()).text() == add.help());
-      let error = git.parse(["ad"]) as ArgError orelse panic();
+      assert((git.parse(["add", "--help"]) as Output).text() == add.help());
+      let error = git.parse(["ad"]) as ArgError;
       assert(error.message == "unknown command 'ad'; did you mean add?");
     }
 
@@ -83,7 +83,7 @@ The styles example.
       let cli = new Command({ name: "frob", style: Style.windows });
       let verbose = cli.flag({ name: "verbose", short: "v", help: "Say more." });
       let out = cli.option(strings, { name: "out", help: "Where to write." });
-      let args = cli.parse(["/V", "/out:C:\\x.txt"]) as Args orelse panic();
+      let args = cli.parse(["/V", "/out:C:\\x.txt"]) as Args;
       assert(args.get(verbose));
       assert(args.get(out) == "C:\\x.txt");
       assert(outcome(cli.parse(["/?"])) == "help");
@@ -97,8 +97,8 @@ The styles example.
       );
       let go = new Command({ name: "frob", style: Style.singleDash });
       let level = go.optionOr(ints, 3, { name: "level" });
-      assert((go.parse(["-level=5"]) as Args orelse panic()).get(level) == 5);
-      assert((go.parse(["-level", "5"]) as Args orelse panic()).get(level) == 5);
+      assert((go.parse(["-level=5"]) as Args).get(level) == 5);
+      assert((go.parse(["-level", "5"]) as Args).get(level) == 5);
     }
 
 The completions example.
@@ -111,9 +111,9 @@ The completions example.
       assert(cli.complete(["--v"]).text() == "--verbose\tSay more.\n:none\n");
       assert(cli.complete(["--mode", ""]).text() == "fast\nslow\n:none\n");
       assert(cli.complete(["--out="]).text() == ":files --out=\n");
-      let answer = cli.parse(["__complete", "0", "--v"]) as Output orelse panic();
+      let answer = cli.parse(["__complete", "0", "--v"]) as Output;
       assert(answer.text() == cli.complete(["--v"]).text());
-      let script = cli.parse(["--completions", "bash"]) as Output orelse panic();
+      let script = cli.parse(["--completions", "bash"]) as Output;
       assert(script.text() == cli.completionScript(Shell.bash));
       assert(verbose.param.name == "verbose" && mode.param.name == "mode" && out.param.name == "out");
     }

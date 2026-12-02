@@ -98,7 +98,7 @@ with commas), `help` or `version`, or an error's kind and message.
     test("nothing given") {
       let f = new Frob();
       assert(f.run([]) == "(nothing)");
-      let args = f.cli.parse([]) as Args orelse panic();
+      let args = f.cli.parse([]) as Args;
       assert(args.get(f.verbose) == 0);
       assert(!args.get(f.color));
       assert(args.get(f.level) == 3);
@@ -224,7 +224,7 @@ A negatable counted flag goes back to zero.
     test("negatable counted flags") {
       let cli = new Command({ name: "c" });
       let v = cli.count({ name: "verbose", short: "v", negatable: true });
-      let args = cli.parse(["-vv", "--no-verbose", "-v"]) as Args orelse panic();
+      let args = cli.parse(["-vv", "--no-verbose", "-v"]) as Args;
       assert(args.get(v) == 1);
     }
 
@@ -237,24 +237,24 @@ it's negatable without saying so.
     test("flags that are on") {
       let cli = new Command({ name: "c" });
       let pager = cli.flag({ name: "pager", short: "p", help: "Page the output.", env: "C_PAGER", on: true });
-      let none = cli.parse([]) as Args orelse panic();
+      let none = cli.parse([]) as Args;
       assert(none.get(pager));
       assert(none.source(pager.param) == Source.absent);
-      assert(!((cli.parse(["--no-pager"]) as Args orelse panic()).get(pager)));
-      assert((cli.parse(["--no-pager", "--pager"]) as Args orelse panic()).get(pager));
-      assert((cli.parse(["--no-pager", "-p"]) as Args orelse panic()).get(pager));
-      assert(!((cli.parse([], envOf(["C_PAGER=off"])) as Args orelse panic()).get(pager)));
-      assert((cli.parse(["--pager"], envOf(["C_PAGER=0"])) as Args orelse panic()).get(pager));
-      assert((cli.parse([], envOf(["C_PAGER="])) as Args orelse panic()).get(pager));
+      assert(!((cli.parse(["--no-pager"]) as Args).get(pager)));
+      assert((cli.parse(["--no-pager", "--pager"]) as Args).get(pager));
+      assert((cli.parse(["--no-pager", "-p"]) as Args).get(pager));
+      assert(!((cli.parse([], envOf(["C_PAGER=off"])) as Args).get(pager)));
+      assert((cli.parse(["--pager"], envOf(["C_PAGER=0"])) as Args).get(pager));
+      assert((cli.parse([], envOf(["C_PAGER="])) as Args).get(pager));
       assert(outcome(cli.parse(["--no-pager=1"])) == "unexpectedValue: option --no-pager takes no value");
       assert(outcome(cli.parse([], envOf(["C_PAGER=never"]))) == "invalidValue: invalid value 'never' for --pager from C_PAGER: expected true or false");
       // Inherited, a subcommand reads it the same way.
       let git = new Command({ name: "git" });
       let color = git.flag({ name: "color", inherited: true, on: true });
       let add = git.subcommand({ name: "add" });
-      assert((git.parse(["add"]) as Args orelse panic()).get(color));
-      assert(!((git.parse(["add", "--no-color"]) as Args orelse panic()).get(color)));
-      assert(!((add.parse(["--no-color"]) as Args orelse panic()).get(color)));
+      assert((git.parse(["add"]) as Args).get(color));
+      assert(!((git.parse(["add", "--no-color"]) as Args).get(color)));
+      assert(!((add.parse(["--no-color"]) as Args).get(color)));
     }
 
 ## Flags take no value
@@ -328,7 +328,7 @@ With a digit short option, they're options.
       assert(outcome(cli.parse(["-1"])) == "ok");
       assert(outcome(cli.parse(["-5"])) == "unknownOption: unknown option -5");
       assert(outcome(cli.parse(["--n", "-5"])) == "missingValue: option --n needs a value; to give one starting with '-', write --n=-5");
-      let args = cli.parse(["--n=-5", "--", "-5"]) as Args orelse panic();
+      let args = cli.parse(["--n=-5", "--", "-5"]) as Args;
       assert(args.get(n) == -5);
       assert(args.get(one) == false);
       assert(args.get(rest).length == 1);
@@ -423,7 +423,7 @@ length (at least 1), or a typed prefix of exactly one name.
       assert(f.run(["-h"]) == "help");
       assert(f.run(["-vh"]) == "help");
       assert(f.run(["--version"]) == "version");
-      let out = f.cli.parse(["--version"]) as Output orelse panic();
+      let out = f.cli.parse(["--version"]) as Output;
       assert(out.text() == "frob 1.2.0\n");
       assert(out.exitStatus == 0);
     }
@@ -450,7 +450,7 @@ own `help`, `h`, or `version`, which then aren't built in.
       let host = cli.option(strings, { name: "host", short: "h" });
       assert(outcome(cli.parse(["--version"])) == "unknownOption: unknown option --version");
       assert(outcome(cli.parse(["--help"])) == "help");
-      let args = cli.parse(["-h", "example.org"]) as Args orelse panic();
+      let args = cli.parse(["-h", "example.org"]) as Args;
       assert(args.get(host) == "example.org");
     }
 
@@ -461,9 +461,9 @@ own `help`, `h`, or `version`, which then aren't built in.
       let name = cli.required(strings, { name: "name", env: "C_NAME" });
       assert(outcome(cli.parse([])) == "missingRequired: missing required option --name (or C_NAME)");
       assert(outcome(cli.parse(["--help"])) == "help");
-      let args = cli.parse(["--name", "x"]) as Args orelse panic();
+      let args = cli.parse(["--name", "x"]) as Args;
       assert(args.get(name) == "x");
-      let fromEnv = cli.parse([], envOf(["C_NAME=y"])) as Args orelse panic();
+      let fromEnv = cli.parse([], envOf(["C_NAME=y"])) as Args;
       assert(fromEnv.get(name) == "y");
     }
 
@@ -475,7 +475,7 @@ own `help`, `h`, or `version`, which then aren't built in.
       let dest = cli.positional(strings, { name: "DEST" });
       assert(outcome(cli.parse([])) == "tooFewPositionals: missing argument SRC");
       assert(outcome(cli.parse(["a"])) == "tooFewPositionals: missing argument DEST");
-      let args = cli.parse(["a", "b", "c"]) as Args orelse panic();
+      let args = cli.parse(["a", "b", "c"]) as Args;
       assert(commas(args.get(src)) == "a,b");
       assert(args.get(dest) == "c");
     }
@@ -486,7 +486,7 @@ own `help`, `h`, or `version`, which then aren't built in.
       let maybe = cli.positionals(strings, { name: "Y", max: 1 });
       assert(outcome(cli.parse(["a"])) == "tooFewPositionals: missing argument X: needs at least 2, got 1");
       assert(outcome(cli.parse(["a", "b", "c", "d"])) == "tooManyPositionals: unexpected argument 'd'");
-      let args = cli.parse(["a", "b", "c"]) as Args orelse panic();
+      let args = cli.parse(["a", "b", "c"]) as Args;
       assert(commas(args.get(two)) == "a,b");
       assert(commas(args.get(maybe)) == "c");
     }
@@ -508,7 +508,7 @@ empty variable counts as unset.
       assert(f.runEnv(["--level", "1"], ["FROB_LEVEL=7"]) == "level=1");
       assert(f.runEnv([], ["FROB_LEVEL="]) == "(nothing)");
       assert(f.runEnv([], ["OTHER=7"]) == "(nothing)");
-      let args = f.cli.parse([], envOf(["FROB_LEVEL=7"])) as Args orelse panic();
+      let args = f.cli.parse([], envOf(["FROB_LEVEL=7"])) as Args;
       assert(args.source(f.level.param) == Source.environment);
     }
 
@@ -560,7 +560,7 @@ counts, the environment, and required options.
 
     test("error reports") {
       let f = new Frob();
-      let error = f.cli.parse(["--verbos"]) as ArgError orelse panic();
+      let error = f.cli.parse(["--verbos"]) as ArgError;
       assert(error.kind == ErrorKind.unknownOption);
       assert(error.exitStatus == 2);
       assert(error.toString() == "unknown option --verbos; did you mean --verbose?");
@@ -611,9 +611,9 @@ Arguments are whole Unicode strings, compared by code point.
     test("non-ASCII arguments") {
       let cli = new Command({ name: "u" });
       let name = cli.option(strings, { name: "név", short: "é" });
-      let args = cli.parse(["--név=Zoë"]) as Args orelse panic();
+      let args = cli.parse(["--név=Zoë"]) as Args;
       assert(args.get(name) == "Zoë");
-      let short = cli.parse(["-éZoë"]) as Args orelse panic();
+      let short = cli.parse(["-éZoë"]) as Args;
       assert(short.get(name) == "Zoë");
       assert(outcome(cli.parse(["--nev"])) == "unknownOption: unknown option --nev; did you mean --név?");
     }

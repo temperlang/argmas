@@ -91,13 +91,13 @@ Messages reworded, some with their placeholders in another order.
       let f = reworded();
       assert(f.run(["--verbos"]) == "unknownOption: --verbose, perhaps? There's no --verbos.");
       assert(f.run(["--mode", "fats"]) == "invalidValue: --mode takes fast or slow, not fats (try fast)");
-      let error = f.cli.parse(["--verbos"]) as ArgError orelse panic();
+      let error = f.cli.parse(["--verbos"]) as ArgError;
       assert(error.text() == """
         "error from frob: --verbose, perhaps? There's no --verbos.
         "How to run frob: [OPTIONS] [FILE]...
         "See --help after frob.
       ) { error.text() }
-      let version = f.cli.parse(["--version"]) as Output orelse panic();
+      let version = f.cli.parse(["--version"]) as Output;
       assert(version.text() == "frob, version 1.2.0\n");
     }
 
@@ -214,7 +214,7 @@ with "oder" for the last of a list of alternatives.
       ) { help }
       assert(outcome(git.parse([])) == "missingCommand: Befehl fehlt; erwartet: add, rm oder mv");
       assert(outcome(git.parse(["ad"])) == "unknownCommand: unbekannter Befehl 'ad'; meinten Sie add?");
-      let late = git.parse(["add", "--dry-run"]) as ArgError orelse panic();
+      let late = git.parse(["add", "--dry-run"]) as ArgError;
       assert(late.text() == """
         "minigit: unbekannte Option --dry-run: minigit nimmt --dry-run, also vor add angeben
         "Aufruf: minigit add [OPTIONEN] [PATH]...
@@ -233,9 +233,9 @@ A program's value type can use the table too, through `expectedIn`.
       public expectedIn(messages: MessageTable): String {
         "${expected} (${messages.text("expected.integer")})"
       }
-      public parse(text: String): Int throws Bubble {
-        let n = ints.parse(text);
-        if (n % 2 != 0) { bubble() }
+      public parse(text: String): Int? {
+        let n = ints.parse(text) ?? return null;
+        if (n % 2 != 0) { return null }
         n
       }
       public format(value: Int): String { value.toString() }
