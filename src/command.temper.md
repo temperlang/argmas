@@ -632,7 +632,9 @@ in the spec, which `parse` reports.
 
       public setMessages(templates: Mapped<String, String>): Void {
         let messageTable = top.table;
-        templates.forEach { (key: String, template: String): Void => messageTable.set(key, template); }
+        for (let entry of templates.toList()) {
+          messageTable.set(entry.key, entry.value);
+        }
       }
 
 The messages in use, for writing them.
