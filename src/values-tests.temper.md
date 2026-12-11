@@ -162,7 +162,7 @@ own message.
     class Port extends ValueType<Int> {
       public get expected(): String { "a port number from 1 to 65535" }
       public parse(text: String): Int throws InvalidValue {
-        let n = ints.parse(text);
+        let n = try ints.parse(text);
         if (n < 1 || n > 65535) { throw new InvalidValue(text, "not a port") }
         n
       }
