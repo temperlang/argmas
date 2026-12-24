@@ -275,10 +275,10 @@ The kinds of argument, as named singletons.
     export class ParamKind {
       public name: String;
       private constructor(name: String) { this.name = name; }
-      public static flag: ParamKind = doPure { new ParamKind("flag") }
-      public static count: ParamKind = doPure { new ParamKind("count") }
-      public static option: ParamKind = doPure { new ParamKind("option") }
-      public static positional: ParamKind = doPure { new ParamKind("positional") }
+      public static flag: ParamKind = doPure { new ParamKind("flag") };
+      public static count: ParamKind = doPure { new ParamKind("count") };
+      public static option: ParamKind = doPure { new ParamKind("option") };
+      public static positional: ParamKind = doPure { new ParamKind("positional") };
       public toString(): String { name }
     }
 
@@ -348,12 +348,12 @@ Where an argument's value came from, as named singletons.
     export class Source {
       public name: String;
       private constructor(name: String) { this.name = name; }
-      public static argument: Source = doPure { new Source("argument") }
-      public static environment: Source = doPure { new Source("environment") }
+      public static argument: Source = doPure { new Source("argument") };
+      public static environment: Source = doPure { new Source("environment") };
 
 Not given, so any default applies.
 
-      public static absent: Source = doPure { new Source("absent") }
+      public static absent: Source = doPure { new Source("absent") };
       public toString(): String { name }
     }
 

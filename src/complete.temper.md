@@ -81,9 +81,9 @@ files).
     export class Directive {
       public name: String;
       private constructor(name: String) { this.name = name; }
-      public static none: Directive = doPure { new Directive("none") }
-      public static files: Directive = doPure { new Directive("files") }
-      public static directories: Directive = doPure { new Directive("directories") }
+      public static none: Directive = doPure { new Directive("none") };
+      public static files: Directive = doPure { new Directive("files") };
+      public static directories: Directive = doPure { new Directive("directories") };
       public toString(): String { name }
     }
 

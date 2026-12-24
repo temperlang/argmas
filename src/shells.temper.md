@@ -31,10 +31,10 @@ so it isn't supported.
     export class Shell {
       public name: String;
       private constructor(name: String) { this.name = name; }
-      public static bash: Shell = doPure { new Shell("bash") }
-      public static zsh: Shell = doPure { new Shell("zsh") }
-      public static fish: Shell = doPure { new Shell("fish") }
-      public static powershell: Shell = doPure { new Shell("powershell") }
+      public static bash: Shell = doPure { new Shell("bash") };
+      public static zsh: Shell = doPure { new Shell("zsh") };
+      public static fish: Shell = doPure { new Shell("fish") };
+      public static powershell: Shell = doPure { new Shell("powershell") };
 
 The shell with this name, as `--completions` takes it, or null.
 

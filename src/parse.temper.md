@@ -149,17 +149,17 @@ The kinds of output, as named singletons.
     export class OutputKind {
       public name: String;
       private constructor(name: String) { this.name = name; }
-      public static help: OutputKind = doPure { new OutputKind("help") }
-      public static version: OutputKind = doPure { new OutputKind("version") }
+      public static help: OutputKind = doPure { new OutputKind("help") };
+      public static version: OutputKind = doPure { new OutputKind("version") };
 
 What a shell asked for with `__complete`, in the form its script
 reads.
 
-      public static completions: OutputKind = doPure { new OutputKind("completions") }
+      public static completions: OutputKind = doPure { new OutputKind("completions") };
 
 A script for `--completions SHELL`.
 
-      public static completionScript: OutputKind = doPure { new OutputKind("completionScript") }
+      public static completionScript: OutputKind = doPure { new OutputKind("completionScript") };
       public toString(): String { name }
     }
 
@@ -205,37 +205,37 @@ tell them apart without matching text.
 
 `--verbos`, `-x`, or `--no-level` when there's no such option.
 
-      public static unknownOption: ErrorKind = doPure { new ErrorKind("unknownOption") }
+      public static unknownOption: ErrorKind = doPure { new ErrorKind("unknownOption") };
 
 An option at the end, or followed by something that looks like an
 option.
 
-      public static missingValue: ErrorKind = doPure { new ErrorKind("missingValue") }
+      public static missingValue: ErrorKind = doPure { new ErrorKind("missingValue") };
 
 `--verbose=yes` for a flag.
 
-      public static unexpectedValue: ErrorKind = doPure { new ErrorKind("unexpectedValue") }
+      public static unexpectedValue: ErrorKind = doPure { new ErrorKind("unexpectedValue") };
 
 A value its type doesn't take, from an argument or the environment.
 
-      public static invalidValue: ErrorKind = doPure { new ErrorKind("invalidValue") }
-      public static missingRequired: ErrorKind = doPure { new ErrorKind("missingRequired") }
-      public static tooFewPositionals: ErrorKind = doPure { new ErrorKind("tooFewPositionals") }
-      public static tooManyPositionals: ErrorKind = doPure { new ErrorKind("tooManyPositionals") }
+      public static invalidValue: ErrorKind = doPure { new ErrorKind("invalidValue") };
+      public static missingRequired: ErrorKind = doPure { new ErrorKind("missingRequired") };
+      public static tooFewPositionals: ErrorKind = doPure { new ErrorKind("tooFewPositionals") };
+      public static tooManyPositionals: ErrorKind = doPure { new ErrorKind("tooManyPositionals") };
 
 A word that names no subcommand where one is expected, as `frob ad`,
 or in `frob help ad`.
 
-      public static unknownCommand: ErrorKind = doPure { new ErrorKind("unknownCommand") }
+      public static unknownCommand: ErrorKind = doPure { new ErrorKind("unknownCommand") };
 
 No subcommand given to a command that needs one.
 
-      public static missingCommand: ErrorKind = doPure { new ErrorKind("missingCommand") }
+      public static missingCommand: ErrorKind = doPure { new ErrorKind("missingCommand") };
 
 A mistake in the command's spec, not the arguments, such as a name
 declared twice.
 
-      public static invalidSpec: ErrorKind = doPure { new ErrorKind("invalidSpec") }
+      public static invalidSpec: ErrorKind = doPure { new ErrorKind("invalidSpec") };
       public toString(): String { name }
     }
 

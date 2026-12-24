@@ -81,9 +81,9 @@ What joins an attached value in help and messages: `=` or `:`.
         this.joiner = joiner;
       }
 
-      public static gnu: Style = doPure { new Style("gnu", "--", "-", "=") }
-      public static singleDash: Style = doPure { new Style("singleDash", "-", "-", "=") }
-      public static windows: Style = doPure { new Style("windows", "/", "/", ":") }
+      public static gnu: Style = doPure { new Style("gnu", "--", "-", "=") };
+      public static singleDash: Style = doPure { new Style("singleDash", "-", "-", "=") };
+      public static windows: Style = doPure { new Style("windows", "/", "/", ":") };
 
 Whether names match ignoring ASCII case.
 
