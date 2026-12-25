@@ -5,7 +5,7 @@ helpers parse with a type, giving a marker value when it fails.
 
     let showInt(text: String): String { (ints.parse(text) orelse -999).toString() }
     let fl(text: String): Float64 { floats.parse(text) orelse -1.0 }
-    let okFloat(text: String): Boolean { do { floats.parse(text); true } orelse false }
+    let okFloat(text: String): Boolean { do { _ = floats.parse(text); true } orelse false }
     let str(type: ValueType<String>, text: String): String { type.parse(text) orelse "(no)" }
 
 ## Integers
@@ -137,7 +137,7 @@ the same errors, and a default in help.
         assert(!(parseBoolean(t) orelse true)) { "'${t}' is false" }
       }
       for (let t of ["", "y", "2", " true"]) {
-        assert(do { parseBoolean(t); false } orelse true) { "'${t}' is neither" }
+        assert(do { _ = parseBoolean(t); false } orelse true) { "'${t}' is neither" }
       }
     }
 

@@ -217,7 +217,7 @@ mistakes gets no candidates, since parsing would only report them.
           return done();
         }
         if (parser.onlyPositionals) {
-          positional(level);
+          _ = positional(level);
           return done();
         }
         let dash = startsWith(word, "-");

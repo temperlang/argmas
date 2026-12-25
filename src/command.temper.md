@@ -293,7 +293,7 @@ value's type, with a `Checker`.
 
     class TypeChecker<T>(private type: ValueType<T>) extends Checker {
       public accepts(text: String): Boolean {
-        do { type.parse(text); true } orelse false
+        do { _ = type.parse(text); true } orelse false
       }
       public complete(partial: String): Completion { type.complete(partial) }
       public expected(messages: MessageTable): String { type.expectedIn(messages) }
@@ -317,7 +317,9 @@ type parameters can't stand for nullable types, so one interface can't
 cover both.) Declaring an argument returns one of these two
 interfaces, not the class below that implements it, so every language
 sees the value's type in the handle's: C++ deduces `getValue`'s type,
-and Rust needs no wrapping.
+and Rust needs no wrapping. The methods declaring arguments are
+`@mayIgnoreResult`: an argument whose handle is dropped still parses,
+and shows in help.
 
     export interface Arg<T> {
       public get param(): Param;
@@ -462,7 +464,7 @@ subcommand's ending with where it is (`in frob add`).
 A flag: true when given, false when not (or as its environment
 variable says), or true when not given if it's `on`.
 
-      public flag(spec: FlagSpec): Arg<Boolean> {
+      @mayIgnoreResult public flag(spec: FlagSpec): Arg<Boolean> {
         new Flag(addParam({
           kind: ParamKind.flag, name: spec.name, checker: new NoValueChecker("expected.boolean"), max: 0,
           short: spec.short, help: spec.help, env: spec.env,
@@ -472,7 +474,7 @@ variable says), or true when not given if it's `on`.
 
 A counted flag: the number of times it's given, so `-vvv` is 3.
 
-      public count(spec: FlagSpec): Arg<Int> {
+      @mayIgnoreResult public count(spec: FlagSpec): Arg<Int> {
         if (spec.on) {
           specProblems.add("counted flag --${spec.name} can't be on");
         }
@@ -486,14 +488,14 @@ A counted flag: the number of times it's given, so `-vvv` is 3.
 An option that may be left out; its value is null then. Given more
 than once, the last value wins.
 
-      public option<T>(type: ValueType<T>, spec: OptionSpec): MaybeArg<T> {
+      @mayIgnoreResult public option<T>(type: ValueType<T>, spec: OptionSpec): MaybeArg<T> {
         new MaybeValue<T>(addParam(optionSettings(type, spec)), type)
       }
 
 An option with a default, used when it's given neither as an argument
 nor in its environment variable.
 
-      public optionOr<T>(type: ValueType<T>, fallback: T, spec: OptionSpec): Arg<T> {
+      @mayIgnoreResult public optionOr<T>(type: ValueType<T>, fallback: T, spec: OptionSpec): Arg<T> {
         let settings = optionSettings(type, spec);
         settings.defaultText = type.format(fallback);
         new Value<T>(addParam(settings), type, fallback)
@@ -502,7 +504,7 @@ nor in its environment variable.
 An option that must be given, as an argument or in its environment
 variable.
 
-      public required<T>(type: ValueType<T>, spec: OptionSpec): Arg<T> {
+      @mayIgnoreResult public required<T>(type: ValueType<T>, spec: OptionSpec): Arg<T> {
         let settings = optionSettings(type, spec);
         settings.required = true;
         new Value<T>(addParam(settings), type, null)
@@ -511,7 +513,7 @@ variable.
 An option that may be given any number of times, keeping every value.
 Its environment variable gives one value.
 
-      public repeated<T>(type: ValueType<T>, spec: OptionSpec): Arg<List<T>> {
+      @mayIgnoreResult public repeated<T>(type: ValueType<T>, spec: OptionSpec): Arg<List<T>> {
         let settings = optionSettings(type, spec);
         settings.repeated = true;
         new Values<T>(addParam(settings), type)
@@ -519,7 +521,7 @@ Its environment variable gives one value.
 
 One positional argument, which must be there.
 
-      public positional<T>(type: ValueType<T>, spec: PositionalSpec): Arg<T> {
+      @mayIgnoreResult public positional<T>(type: ValueType<T>, spec: PositionalSpec): Arg<T> {
         let one: PositionalSpec = { name: spec.name, help: spec.help, min: 1, max: 1, completer: spec.completer };
         new Value<T>(positionalParam(type, one), type, null)
       }
@@ -528,7 +530,7 @@ Positional arguments, from `spec.min` to `spec.max`. With several
 lists, each gets its minimum, and the rest go to the earliest that
 takes more, so `SRC... DEST` works.
 
-      public positionals<T>(type: ValueType<T>, spec: PositionalSpec): Arg<List<T>> {
+      @mayIgnoreResult public positionals<T>(type: ValueType<T>, spec: PositionalSpec): Arg<List<T>> {
         new Values<T>(positionalParam(type, spec), type)
       }
 
@@ -769,7 +771,7 @@ grandparent's, and so on.
 subcommand and returns its own `Command`, with its own arguments, help,
 errors, and, if it likes, subcommands of its own.
 
-      public subcommand(spec: SubcommandSpec): Command {
+      @mayIgnoreResult public subcommand(spec: SubcommandSpec): Command {
         let sub = new Command({ class: CommandSpec, name: spec.name, about: spec.about, version: spec.version, commandOptional: spec.commandOptional });
         sub.up = this;
         sub.otherNames = spec.aliases;

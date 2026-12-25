@@ -26,21 +26,21 @@ let files = cli.positionals(strings, { name: "FILE", min: 1, help: "Files to fro
 
 // Each value has its handle's type, checked when the program compiles.
 let args = cli.parse(["-vv", "--level=5", "a.txt", "b.txt"]) as Args orelse panic();
-args.get(verbose); // 2, an Int
-args.get(level);   // 5, an Int (3 by default, or from FROB_LEVEL)
-args.get(mode);    // null, a String?
-args.get(files);   // ["a.txt", "b.txt"], a List<String>
+let v = args.get(verbose); // 2, an Int
+let l = args.get(level);   // 5, an Int (3 by default, or from FROB_LEVEL)
+let m = args.get(mode);    // null, a String?
+let f = args.get(files);   // ["a.txt", "b.txt"], a List<String>
 
 // Mistakes are values, not exceptions, with a suggestion when there's
 // a near miss.
 let error = cli.parse(["--levle", "5", "a.txt"]) as ArgError orelse panic();
-error.text();
+let message = error.text();
 // frob: unknown option --levle; did you mean --level?
 // Usage: frob [OPTIONS] FILE...
 // Try 'frob --help' for more information.
 
 // --help gives the help, wrapped to the width given (80 by default).
-(cli.parse(["--help"]) as Output orelse panic()).text();
+let help = (cli.parse(["--help"]) as Output orelse panic()).text();
 // Frobnicate files.
 //
 // Usage: frob [OPTIONS] FILE...
@@ -79,7 +79,7 @@ let rm = git.subcommand({ name: "rm", about: "Remove files.", aliases: ["remove"
 
 let args = git.parse(["add", "-qf", "a.txt"]) as Args orelse panic();
 when (args.command) {
-  add -> args.get(paths);  // ["a.txt"], with args.get(force) and args.get(quiet) true
+  add -> ...;  // args.get(paths) is ["a.txt"], and args.get(force) and args.get(quiet) true
   rm -> ...;
   else -> ...;
 }
@@ -97,8 +97,8 @@ let cli = new Command({ name: "frob", style: Style.windows });
 let verbose = cli.flag({ name: "verbose", short: "v", help: "Say more." });
 let out = cli.option(strings, { name: "out", help: "Where to write." });
 let args = cli.parse(["/V", "/out:C:\\x.txt"]) as Args orelse panic();
-args.get(verbose); // true: Windows names ignore case
-args.get(out);     // "C:\\x.txt"
+let v = args.get(verbose); // true: Windows names ignore case
+let o = args.get(out);     // "C:\\x.txt"
 // `frob /?` gives the help:
 // Usage: frob [OPTIONS]
 //
@@ -121,9 +121,9 @@ let out = cli.option(paths, { name: "out", help: "Where to write." });
 // What a shell gets for `frob --v<Tab>`, `frob --mode <Tab>`, and
 // `frob --out=<Tab>`: candidates, with descriptions, then what else
 // the shell should complete.
-cli.complete(["--v"]).text();        // "--verbose\tSay more.\n:none\n"
-cli.complete(["--mode", ""]).text(); // "fast\nslow\n:none\n"
-cli.complete(["--out="]).text();     // ":files --out=\n": files, after --out=
+let a = cli.complete(["--v"]).text();        // "--verbose\tSay more.\n:none\n"
+let b = cli.complete(["--mode", ""]).text(); // "fast\nslow\n:none\n"
+let c = cli.complete(["--out="]).text();     // ":files --out=\n": files, after --out=
 ```
 
 The script runs `frob __complete INDEX WORD...` as the user presses

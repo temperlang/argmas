@@ -466,8 +466,8 @@ let mode = cli.option(choices(["fast", "slow"]), { name: "mode" });
 let out = cli.option(paths, { name: "out", short: "o" });
 let branch = cli.option(strings, { name: "branch", completer: new Branches() });
 
-cli.complete(["--mode", "f"]);   // fast
-cli.complete(["--out=sr"]);      // files after --out=, by the shell
+let modes = cli.complete(["--mode", "f"]); // fast
+let outs = cli.complete(["--out=sr"]);     // files after --out=, by the shell
 // `frob --completions bash` prints the bash script, as does
 // cli.completionScript(Shell.bash); `frob __complete 1 --mode f`
 // prints what the script reads: "fast\n:none\n".

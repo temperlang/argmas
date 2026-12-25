@@ -1162,7 +1162,7 @@ Whether the text is a negative (or signed) number, such as `-5`,
 `-1.5`, or `-2e3`, which is a value rather than an option.
 
     let looksLikeNumber(text: String): Boolean {
-      do { floats.parse(text); true } orelse false
+      do { _ = floats.parse(text); true } orelse false
     }
 
     let hasDigitShort(params: List<Param>): Boolean {
